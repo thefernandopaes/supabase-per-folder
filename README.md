@@ -4,6 +4,8 @@
 
 # supabase-per-folder
 
+[![Tests](https://github.com/thefernandopaes/supabase-per-folder/actions/workflows/test.yml/badge.svg)](https://github.com/thefernandopaes/supabase-per-folder/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-3E62E0)](LICENSE)
+
 **Several Supabase accounts in Claude Code, without mixing them up.** Each project folder connects to one Supabase project, read-only until you say otherwise.
 
 No server to host. No tokens to create or paste. Two config files, written for you.
