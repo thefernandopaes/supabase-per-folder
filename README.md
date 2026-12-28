@@ -8,7 +8,7 @@
 
 **Several Supabase accounts in Claude Code, without mixing them up.** Each project folder connects to one Supabase project, read-only until you say otherwise.
 
-No server to host. No tokens to create or paste. Two config files, written for you.
+Installs as a Claude Code plugin. No server to host, no tokens to create or paste.
 
 > Unofficial. Not affiliated with, or endorsed by, Supabase or Anthropic. Windows only for now.
 
@@ -18,32 +18,66 @@ You have a client on one Supabase account, a side project on another and your da
 
 With this tool, you open a folder and Claude sees that folder's project. Open another folder, and it sees the other one. Both stay signed in.
 
-## Quick start
+## Install
 
-You need Windows and [Claude Code](https://code.claude.com/docs/en/overview), in the terminal or in an editor such as VS Code or Antigravity.
+You need Windows and [Claude Code](https://code.claude.com/docs/en/overview).
 
-1. [Download the ZIP](https://github.com/thefernandopaes/supabase-per-folder/archive/refs/heads/main.zip) and extract it somewhere permanent.
-2. Double-click **`Connect.cmd`**, choose your project folder, and paste the address of the project from the Supabase dashboard.
-3. In your browser, sign in to the Supabase account that owns the project.
-4. Open the folder in your editor, start a new conversation with Claude, and type `/mcp`.
-5. Choose `supabase-project` and authenticate. Check the organization before you authorize.
+**In VS Code, Antigravity or another editor based on VS Code**
 
-Repeat for the next folder. Windows may warn you about a downloaded file. Everything here is plain text, so read [the script](plugins/supabase-per-folder/scripts/connect.ps1) before you run it.
+1. In the Claude Code chat, type `/plugins`.
+2. Open **Marketplaces** and add `thefernandopaes/supabase-per-folder`.
+3. Go back to **Plugins**, search for `supabase-per-folder` and select **Install**.
+4. Choose **Install for you**, so it works in every folder.
+
+**In the terminal**, start `claude` and type:
+
+```text
+/plugin install supabase-per-folder --marketplace thefernandopaes/supabase-per-folder
+```
+
+## Connect a folder
+
+1. Open your project folder and type this in the chat, with the address of the project from the Supabase dashboard:
+
+   ```text
+   /supabase-per-folder:connect https://supabase.com/dashboard/project/<your-ref>
+   ```
+
+2. In your browser, sign in to the Supabase account that owns the project.
+3. Start a new conversation in the same folder and type `/mcp`.
+4. Choose `supabase-project` and authenticate. Check the organization before you authorize.
+
+Repeat in the next folder.
 
 **Signing in to the wrong account?** Copy the sign-in address into a browser profile where the right account is signed in. One browser profile per account works well.
 
-## Pick a mode
+## Commands
 
-| Double-click | What you get | Good for |
-|---|---|---|
-| `Connect.cmd` | Read-only | Production, customer data, looking around |
-| `Connect-with-Write.cmd` | Write access from the start, one sign-in | Projects you are building |
-| `Unlock-Write.cmd` | Write access until you press Enter, then read-only again | A one-off change |
-| `Check.cmd` | The current status, nothing changes | When you are not sure |
+| Type | What you get |
+|---|---|
+| `/supabase-per-folder:connect <address>` | Read-only. Good for production and customer data |
+| `/supabase-per-folder:connect <address> write` | Write access from the start. Good for projects you are building |
+| `/supabase-per-folder:connect write` | Write access for the project this folder already uses |
+| `/supabase-per-folder:connect read` | Back to read-only |
+| `/supabase-per-folder:connect check` | The current status, nothing changes |
 
-In every mode, Claude asks before it runs SQL or applies a migration.
+These commands only run when you type them. In every mode, Claude asks before it runs SQL or applies a migration.
 
 Read-only and write are two different connections for Claude Code, so each one needs its own sign-in.
+
+## Can I trust this?
+
+You do not have to take my word for it. The code is short enough to read.
+
+- **What runs.** The command runs one PowerShell script on your computer: [connect.ps1](plugins/supabase-per-folder/scripts/connect.ps1), about 400 lines of plain text. Nothing is compiled or hidden, and it installs nothing else.
+- **What it changes.** Two files in the folder you have open: `.mcp.json` and `.claude/settings.local.json`. It backs them up first.
+- **What it reads.** The names of the Supabase connections in your personal Claude Code configuration, so it can block them in this folder. It never prints or copies what is in that file.
+- **What it sends.** Nothing. The script makes no network requests.
+- **What it asks for.** Never a password or token. You sign in on Supabase's own page.
+- **What it cannot loosen.** It only adds rules that ask or block. It never adds an `allow` rule.
+- **How it is tested.** [On every change](https://github.com/thefernandopaes/supabase-per-folder/actions), on Windows, in public. You can [run the tests](CONTRIBUTING.md) yourself.
+
+You may notice `-ExecutionPolicy Bypass` in the command. Windows blocks scripts by default, and this allows that one run. It does not change your Windows settings.
 
 ## See that it works
 
@@ -82,7 +116,7 @@ The tool also edits `.claude/settings.local.json` in that folder. It blocks the 
 
 Your existing servers and settings stay as they are. Before it changes a file, it saves a copy in `%USERPROFILE%\.supabase-per-folder\backups`.
 
-You could do all of this by hand. The tool does it the same way every time, checks the result, and tells you when something is off.
+You could do all of this by hand. The plugin does it the same way every time, checks the result, and tells you when something is off.
 
 ## Creating tables
 
@@ -92,34 +126,30 @@ For a live database, let Claude write the file and run it yourself:
 2. Review it, then run it in the Supabase SQL Editor.
 3. Ask Claude to check the result.
 
-For a test database, use `Connect-with-Write.cmd` and let Claude apply it.
+For a test database, type `/supabase-per-folder:connect write` and let Claude apply it.
 
-## Command in the chat (optional)
+## Without the plugin
 
-Add this repository as a plugin marketplace in Claude Code:
+Prefer to do it by hand? Copy the JSON above into the `.mcp.json` of your folder, with your own ref. That is the core of it.
 
-```text
-/plugin marketplace add thefernandopaes/supabase-per-folder
-/plugin install supabase-per-folder@supabase-per-folder
-```
+You can also use double-click shortcuts. Get the source code from the [latest release](https://github.com/thefernandopaes/supabase-per-folder/releases/latest), extract it, and use:
 
-In VS Code, type `/plugins`, open **Marketplaces**, and add `thefernandopaes/supabase-per-folder` there.
+| Double-click | What you get |
+|---|---|
+| `Connect.cmd` | Read-only |
+| `Connect-with-Write.cmd` | Write access from the start |
+| `Unlock-Write.cmd` | Write access until you press Enter, then read-only again |
+| `Check.cmd` | The current status, nothing changes |
 
-Then, in any folder:
-
-```text
-/supabase-per-folder:connect <project ref>
-```
-
-It connects in read-only mode. Write access is only turned on by a person, with the `.cmd` files. The plugin includes them in its `shortcuts` folder, and Claude tells you where that is.
+Windows may warn you about downloaded files. They are plain text, so open them in Notepad before you run them.
 
 ## Know the limits
 
 - **Read-only does not hide data.** Claude can still read what is in the database. For customer data, use a test database.
-- **Other connections are blocked by name.** If you add a new one later, run `Connect.cmd` again. In `/mcp`, `supabase-project` should be the only Supabase connection that is on.
+- **Other connections are blocked by name.** If you add a new one later, connect the folder again. In `/mcp`, `supabase-project` should be the only Supabase connection that is on.
 - **That block is tested, not guaranteed.** It worked in Claude Code 2.1.358, but the Claude Code docs describe this rule for user and managed settings, not for a folder. The limit to one project does not depend on it: Supabase applies that one.
 - **It covers Claude Code only.** The Claude app and other agents in your editor have their own connections.
-- **`Unlock-Write.cmd` needs its window.** If you close it with the X, write access may stay on. `Check.cmd` tells you.
+- **`Unlock-Write.cmd` needs its window.** If you close it with the X, write access may stay on. Check the status to be sure.
 - **`.mcp.json` contains your project ref.** It is not a password, but decide if you want it in Git. Keep `.claude/settings.local.json` out.
 - **Mind the rules on accounts.** The [Supabase Acceptable Use Policy](https://supabase.com/aup) does not allow one person to keep an excessive number of accounts without permission. This tool is for keeping accounts you already have apart.
 

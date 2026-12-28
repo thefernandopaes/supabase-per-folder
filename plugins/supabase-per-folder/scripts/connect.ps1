@@ -3,6 +3,7 @@
 #
 #   connect.ps1                                     asks for everything on screen
 #   connect.ps1 -Folder <path> -Ref <ref> -NonInteractive
+#   connect.ps1 -Folder <path> -Mode write -NonInteractive     same project, other mode
 #   connect.ps1 -Folder <path> -Check               shows the status, changes nothing
 #   connect.ps1 -UnlockWrite                        write access until you press ENTER
 #
@@ -223,6 +224,10 @@ function Get-CurrentUrl([string]$path) {
 
 function Connect-Folder {
   $script:Target = Resolve-Folder $Folder
+  if ($NonInteractive -and -not $Ref) {
+    $Ref = (Read-ServerUrl (Get-CurrentUrl $script:Target)).ref
+    if (-not $Ref) { Stop-With 'NOT-CONNECTED: this folder is not connected to a project yet, so a project ref is needed.' }
+  }
   $finalRef = Resolve-Ref $Ref
   $mcpFile = Join-Path $script:Target '.mcp.json'
   $settingsFile = Join-Path (Join-Path $script:Target '.claude') 'settings.local.json'
@@ -246,8 +251,9 @@ function Connect-Folder {
 
   if (Test-Property $mcp.mcpServers $ServerName) {
     $currentUrl = "$($mcp.mcpServers.$ServerName.url)"
-    if ($currentUrl -cne $url -and -not $Replace) {
-      $u = Read-ServerUrl $currentUrl
+    $u = Read-ServerUrl $currentUrl
+    # Changing only the mode of the same project is what the person asked for.
+    if ($currentUrl -cne $url -and $u.ref -cne $finalRef -and -not $Replace) {
       $what = if ($u.ref) { "project $($u.ref)" + $(if ($u.readOnly) { ' (read-only)' } else { ' (write)' }) } else { 'another Supabase setup' }
       if ($NonInteractive) { Stop-With "ALREADY-CONNECTED: this folder is connected to $what. Run again with -Replace to change it." }
       Write-Host "This folder is already connected to $what."

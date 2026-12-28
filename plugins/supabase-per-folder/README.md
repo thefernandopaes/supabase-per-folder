@@ -12,15 +12,19 @@ Unofficial. Not affiliated with, or endorsed by, Supabase or Anthropic. **Window
 
 ## Use it
 
-Open your project folder in Claude Code and type:
+Open your project folder in Claude Code and type one of these:
 
-```text
-/supabase-per-folder:connect <project ref or dashboard address>
-```
+| Type | What you get |
+|---|---|
+| `/supabase-per-folder:connect <address or ref>` | Read-only |
+| `/supabase-per-folder:connect <address or ref> write` | Write access from the start |
+| `/supabase-per-folder:connect write` | Write access for the project this folder already uses |
+| `/supabase-per-folder:connect read` | Back to read-only |
+| `/supabase-per-folder:connect check` | The current status, nothing changes |
 
-Then sign in to the Supabase account that owns the project, start a new conversation, type `/mcp`, choose `supabase-project` and authenticate. To see the current status, type `/supabase-per-folder:connect check`.
+Then sign in to the Supabase account that owns the project, start a new conversation, type `/mcp`, choose `supabase-project` and authenticate.
 
-The command only runs when you type it. Claude does not start it on its own.
+The command only runs when you type it. Claude does not start it on its own, and it turns on write access only when you type the word `write`. Even then, Claude asks before it runs SQL.
 
 ## What it changes
 
@@ -28,7 +32,7 @@ The command runs `scripts/connect.ps1`, a plain PowerShell script. It changes tw
 
 | File | Change |
 |---|---|
-| `.mcp.json` | Adds the `supabase-project` connection: the official Supabase MCP server, limited to one project (`project_ref`) and read-only (`read_only=true`) |
+| `.mcp.json` | Adds the `supabase-project` connection: the official Supabase MCP server, limited to one project (`project_ref`) and read-only (`read_only=true`) unless you typed `write` |
 | `.claude/settings.local.json` | Adds rules under `permissions.ask`, so SQL, migrations, branches and deploys always ask you first. Adds entries under `deniedMcpServers`, which block your other Supabase connections in this folder |
 
 These rules only add limits. The script never adds an `allow` rule and never removes a rule you already had. It does not change your personal Claude Code settings.
@@ -45,18 +49,9 @@ Nothing. The script makes no network requests, downloads nothing, and never asks
 
 The script starts with `-ExecutionPolicy Bypass` because Windows blocks scripts by default. This applies to that one run only and does not change your Windows settings.
 
-## Write access
+## Shortcuts
 
-The command never turns on write access. A person does it, by double-clicking a file in the plugin's `shortcuts` folder:
-
-| File | What you get |
-|---|---|
-| `Connect-with-Write.cmd` | Write access from the start |
-| `Unlock-Write.cmd` | Write access until you press Enter, then read-only again |
-| `Connect.cmd` | Read-only |
-| `Check.cmd` | The current status, nothing changes |
-
-Even with write access on, Claude asks before it runs SQL.
+The `shortcuts` folder has four `.cmd` files that do the same with a double-click: `Connect.cmd`, `Connect-with-Write.cmd`, `Unlock-Write.cmd` and `Check.cmd`. You do not need them to use the command.
 
 ## Limits
 

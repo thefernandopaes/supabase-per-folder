@@ -138,6 +138,19 @@ try {
   $n = New-Folder 'n'
   $o = Invoke-Script @('-Folder', $n, '-UnlockWrite') @('WRITE', '')
   Test-That 'unlock needs a connected folder' ($o -match 'not connected' -and (Test-Empty $n)) $o
+  # Commands typed in the chat (no questions on screen)
+  $h = New-Folder 'h'
+  $o = Invoke-Script @('-Folder', $h, '-Mode', 'write', '-NonInteractive')
+  Test-That 'chat: "write" needs a connected folder' ($o -match 'NOT-CONNECTED' -and (Test-Empty $h)) $o
+  $o = Invoke-Script @('-Folder', $h, '-Ref', $RefA, '-Mode', 'write', '-NonInteractive')
+  Test-That 'chat: a ref plus "write" connects with write access' ((Get-Url $h) -ceq $WriteA -and $o -match 'WITH WRITE ACCESS ON') $o
+  $o = Invoke-Script @('-Folder', $h, '-Mode', 'read', '-NonInteractive')
+  Test-That 'chat: "read" goes back to read-only on the same project' ((Get-Url $h) -ceq $ReadA -and $o -match 'STATUS: OK\n') $o
+  $o = Invoke-Script @('-Folder', $h, '-Mode', 'write', '-NonInteractive')
+  Test-That 'chat: "write" keeps the same project' ((Get-Url $h) -ceq $WriteA) $o
+  $o = Invoke-Script @('-Folder', $h, '-Ref', $RefB, '-Mode', 'write', '-NonInteractive')
+  Test-That 'chat: "write" never switches projects silently' ($o -match 'ALREADY-CONNECTED' -and (Get-Url $h) -ceq $WriteA) $o
+
   # Shortcuts
   foreach ($name in @('Connect', 'Connect-with-Write', 'Unlock-Write', 'Check')) {
     $outer = [IO.File]::ReadAllText((Join-Path $Repo "$name.cmd"))

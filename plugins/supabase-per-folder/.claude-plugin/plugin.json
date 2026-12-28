@@ -1,6 +1,6 @@
 {
   "name": "supabase-per-folder",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Connects each folder to a single Supabase project in Claude Code, read-only by default. Unofficial, not affiliated with Supabase or Anthropic.",
   "author": { "name": "Fernando Paes" },
   "homepage": "https://github.com/thefernandopaes/supabase-per-folder",
