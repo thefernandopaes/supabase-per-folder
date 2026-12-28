@@ -1,0 +1,140 @@
+<p align="center">
+  <img src="docs/hero.png" alt="Three project folders, each holding its own database. One folder, one Supabase project." width="100%">
+</p>
+
+# supabase-per-folder
+
+**Several Supabase accounts in Claude Code, without mixing them up.** Each project folder connects to one Supabase project, read-only until you say otherwise.
+
+No server to host. No tokens to create or paste. Two config files, written for you.
+
+> Unofficial. Not affiliated with, or endorsed by, Supabase or Anthropic. Windows only for now.
+
+## Why
+
+You have a client on one Supabase account, a side project on another and your day job on a third. The usual Supabase connection signs in to one organization at a time, so you keep signing out and in, and Claude can see every project in that organization.
+
+With this tool, you open a folder and Claude sees that folder's project. Open another folder, and it sees the other one. Both stay signed in.
+
+## Quick start
+
+You need Windows and [Claude Code](https://code.claude.com/docs/en/overview), in the terminal or in an editor such as VS Code or Antigravity.
+
+1. [Download the ZIP](https://github.com/thefernandopaes/supabase-per-folder/archive/refs/heads/main.zip) and extract it somewhere permanent.
+2. Double-click **`Connect.cmd`**, choose your project folder, and paste the address of the project from the Supabase dashboard.
+3. In your browser, sign in to the Supabase account that owns the project.
+4. Open the folder in your editor, start a new conversation with Claude, and type `/mcp`.
+5. Choose `supabase-project` and authenticate. Check the organization before you authorize.
+
+Repeat for the next folder. Windows may warn you about a downloaded file. Everything here is plain text, so read [the script](plugins/supabase-per-folder/scripts/connect.ps1) before you run it.
+
+**Signing in to the wrong account?** Copy the sign-in address into a browser profile where the right account is signed in. One browser profile per account works well.
+
+## Pick a mode
+
+| Double-click | What you get | Good for |
+|---|---|---|
+| `Connect.cmd` | Read-only | Production, customer data, looking around |
+| `Connect-with-Write.cmd` | Write access from the start, one sign-in | Projects you are building |
+| `Unlock-Write.cmd` | Write access until you press Enter, then read-only again | A one-off change |
+| `Check.cmd` | The current status, nothing changes | When you are not sure |
+
+In every mode, Claude asks before it runs SQL or applies a migration.
+
+Read-only and write are two different connections for Claude Code, so each one needs its own sign-in.
+
+## See that it works
+
+Ask Claude in a connected folder:
+
+```text
+Use only the supabase-project tools and do not work around errors.
+1) Show the project URL.
+2) List the tables in the public schema, names only.
+3) Can you list all my Supabase projects?
+4) Run with execute_sql: begin; create table public.write_test (id int); rollback;
+```
+
+In read-only mode, 1 and 2 show this project, 3 is not possible, and 4 fails with `cannot execute CREATE TABLE in a read-only transaction`.
+
+## How it works
+
+It uses the [official Supabase MCP server](https://supabase.com/docs/guides/getting-started/mcp). This goes in the `.mcp.json` of your folder:
+
+```json
+{
+  "mcpServers": {
+    "supabase-project": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=<your-ref>&read_only=true"
+    }
+  }
+}
+```
+
+- `project_ref` limits the connection to one project and turns off the account tools.
+- `read_only=true` runs SQL as a read-only Postgres user.
+- Claude Code keeps one sign-in per address. A different `project_ref` is a different address, so two accounts can stay signed in side by side.
+
+The tool also edits `.claude/settings.local.json` in that folder. It blocks the other Supabase connections it finds, and makes SQL, migrations and deploys ask first.
+
+Your existing servers and settings stay as they are. Before it changes a file, it saves a copy in `%USERPROFILE%\.supabase-per-folder\backups`.
+
+You could do all of this by hand. The tool does it the same way every time, checks the result, and tells you when something is off.
+
+## Creating tables
+
+For a live database, let Claude write the file and run it yourself:
+
+1. Ask Claude to create the migration in `supabase/migrations`.
+2. Review it, then run it in the Supabase SQL Editor.
+3. Ask Claude to check the result.
+
+For a test database, use `Connect-with-Write.cmd` and let Claude apply it.
+
+## Command in the chat (optional)
+
+Add this repository as a plugin marketplace in Claude Code:
+
+```text
+/plugin marketplace add thefernandopaes/supabase-per-folder
+/plugin install supabase-per-folder@supabase-per-folder
+```
+
+In VS Code, type `/plugins`, open **Marketplaces**, and add `thefernandopaes/supabase-per-folder` there.
+
+Then, in any folder:
+
+```text
+/supabase-per-folder:connect <project ref>
+```
+
+It connects in read-only mode. Write access is only turned on by a person, with the `.cmd` files.
+
+## Know the limits
+
+- **Read-only does not hide data.** Claude can still read what is in the database. For customer data, use a test database.
+- **Other connections are blocked by name.** If you add a new one later, run `Connect.cmd` again. In `/mcp`, `supabase-project` should be the only Supabase connection that is on.
+- **That block is tested, not guaranteed.** It worked in Claude Code 2.1.358, but the Claude Code docs describe this rule for user and managed settings, not for a folder. The limit to one project does not depend on it: Supabase applies that one.
+- **It covers Claude Code only.** The Claude app and other agents in your editor have their own connections.
+- **`Unlock-Write.cmd` needs its window.** If you close it with the X, write access may stay on. `Check.cmd` tells you.
+- **`.mcp.json` contains your project ref.** It is not a password, but decide if you want it in Git. Keep `.claude/settings.local.json` out.
+- **Mind the rules on accounts.** The [Supabase Acceptable Use Policy](https://supabase.com/aup) does not allow one person to keep an excessive number of accounts without permission. This tool is for keeping accounts you already have apart.
+
+## Undo
+
+Remove `supabase-project` from `.mcp.json`. In `.claude/settings.local.json`, remove what was added under `deniedMcpServers` and `permissions.ask`. To end the access, sign out of the connection in `/mcp`.
+
+## Something else you may want
+
+If you need several accounts in the *same* conversation, look at [supabase-multi](https://github.com/khalilmahcene/supabase-multi). This project does the opposite: one conversation, one project.
+
+## Contributing
+
+Forks, issues and pull requests are welcome. A macOS and Linux version is the most wanted one. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+If this saved you from running SQL in the wrong database, a star helps other people find it.
+
+## License
+
+[MIT](LICENSE). Use it, change it, sell it, fork it. Just keep the license notice.

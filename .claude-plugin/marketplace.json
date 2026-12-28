@@ -1,0 +1,12 @@
+{
+  "name": "supabase-per-folder",
+  "description": "One folder, one Supabase project, read-only by default.",
+  "owner": { "name": "Fernando Paes" },
+  "plugins": [
+    {
+      "name": "supabase-per-folder",
+      "source": "./plugins/supabase-per-folder",
+      "description": "Connects each folder to a single Supabase project in Claude Code, read-only by default. Unofficial."
+    }
+  ]
+}

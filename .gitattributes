@@ -1,0 +1,4 @@
+# Keep the exact bytes: Windows needs CRLF in .cmd files, including in the ZIP download.
+*.cmd -text
+*.ps1 -text
+*.png binary

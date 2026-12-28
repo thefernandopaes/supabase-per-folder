@@ -1,0 +1,7 @@
+# Written by this tool when you connect a folder. Never commit yours here.
+.mcp.json
+.claude/
+.env
+.env.*
+.DS_Store
+Thumbs.db
