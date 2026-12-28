@@ -22,7 +22,7 @@ Request: $ARGUMENTS
    `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/connect.ps1" -Folder "${CLAUDE_PROJECT_DIR}" -Ref "<ref>" -NonInteractive`
 
    - `ALREADY-CONNECTED`: say which project the folder is connected to, and ask whether to replace it. Only after a yes, run it again with `-Replace`.
-   - Do not turn on write access from here, even if asked. Point to `Connect-with-Write.cmd` or `Unlock-Write.cmd`, which the person runs.
+   - Do not turn on write access from here, even if asked, and do not run the shortcuts yourself. Tell the person to open the folder `${CLAUDE_PLUGIN_ROOT}/shortcuts` in File Explorer and double-click `Connect-with-Write.cmd` (write access from the start) or `Unlock-Write.cmd` (write access for a while).
    - Do not edit `.mcp.json` or `.claude/settings.local.json` by hand to get around an error.
 
 4. Show the status and any warnings. Then ask the person to sign in:

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- The plugin now includes the shortcuts, so write access works without downloading the ZIP.
+- The plugin has its own README, license and icon.
+
 ## 1.0.0
 
 - Connect a folder to a single Supabase project, read-only by default.

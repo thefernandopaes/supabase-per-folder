@@ -138,6 +138,22 @@ try {
   $n = New-Folder 'n'
   $o = Invoke-Script @('-Folder', $n, '-UnlockWrite') @('WRITE', '')
   Test-That 'unlock needs a connected folder' ($o -match 'not connected' -and (Test-Empty $n)) $o
+  # Shortcuts
+  foreach ($name in @('Connect', 'Connect-with-Write', 'Unlock-Write', 'Check')) {
+    $outer = [IO.File]::ReadAllText((Join-Path $Repo "$name.cmd"))
+    $inner = Join-Path $Repo "plugins/supabase-per-folder/shortcuts/$name.cmd"
+    Test-That "shortcut points to the right place: $name" ($outer.Contains("shortcuts\$name.cmd") -and (Test-Path $inner) -and [IO.File]::ReadAllText($inner).Contains('..\scripts\connect.ps1'))
+  }
+  if ($env:OS -eq 'Windows_NT') {
+    $k = New-Folder 'shortcut test'
+    $run = { param($file, $rest) (('' | & cmd.exe /d /c $file @rest 2>&1 | ForEach-Object { "$_" }) -join "`n") }
+    $o = & $run (Join-Path $Repo 'Connect.cmd') @('-Folder', $k, '-Ref', $RefA, '-NonInteractive')
+    Test-That 'Connect.cmd really connects a folder' ((Get-Url $k) -ceq $ReadA -and $o -match 'STATUS: OK') $o
+    $o = & $run (Join-Path $Repo 'Check.cmd') @('-Folder', $k, '-NonInteractive')
+    Test-That 'Check.cmd really shows the status' ($o -match "Project ref: $RefA" -and $o -match 'STATUS: OK') $o
+    $o = & $run (Join-Path $Repo 'Connect-with-Write.cmd') @('-Folder', $k, '-Ref', $RefA, '-Replace', '-NonInteractive')
+    Test-That 'Connect-with-Write.cmd really turns write on' ((Get-Url $k) -ceq $WriteA) $o
+  }
 } finally {
   Remove-Item -LiteralPath $Temp -Recurse -Force -ErrorAction SilentlyContinue
   $env:SPF_HOME = $null

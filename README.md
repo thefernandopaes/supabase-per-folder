@@ -111,7 +111,7 @@ Then, in any folder:
 /supabase-per-folder:connect <project ref>
 ```
 
-It connects in read-only mode. Write access is only turned on by a person, with the `.cmd` files.
+It connects in read-only mode. Write access is only turned on by a person, with the `.cmd` files. The plugin includes them in its `shortcuts` folder, and Claude tells you where that is.
 
 ## Know the limits
 
